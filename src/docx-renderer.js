@@ -493,7 +493,7 @@ async function elementToDocx(element, theme, t) {
       return element.items.map(
         (item) =>
           new Paragraph({
-            numbering: { reference: "bullets", level: 0 },
+            numbering: { reference: "bullets", level: item?.level === 1 ? 1 : 0 },
             spacing: { after: t.spacingListItemAfter ?? 80 },
             children: parseInlineFormatting(typeof item === "string" ? item : item.text, t),
           })
@@ -685,6 +685,13 @@ export async function createDocument(metadata, elements, themeId = "kyotu", opti
           text: "•",
           alignment: AlignmentType.LEFT,
           style: { paragraph: { indent: { left: 720, hanging: 360 } } },
+        },
+        {
+          level: 1,
+          format: LevelFormat.BULLET,
+          text: "◦",
+          alignment: AlignmentType.LEFT,
+          style: { paragraph: { indent: { left: 1440, hanging: 360 } } },
         },
       ],
     },

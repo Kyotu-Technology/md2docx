@@ -132,6 +132,44 @@ Feature: List rendering in preview
     Then the top-level "ol" should have 2 direct "li" children
     And the first top-level "li" should contain a nested "ol" with 2 "li" children
 
+  Scenario: Bullet list with indented sub-items renders nested
+    Given the editor contains:
+      """
+      - First
+        - Sub-A
+        - Sub-B
+      - Second
+      """
+    When the preview renders
+    Then the top-level "ul" should have 2 direct "li" children
+    And the first top-level "li" of the "ul" should contain a nested "ul" with 2 "li" children
+    And the nested "ul" list-style-type should be "circle"
+
+  Scenario: Bullet sub-items after a blank line stay nested
+    Given the editor contains:
+      """
+      * Parent A
+
+        * Sub item
+      * Parent B
+      """
+    When the preview renders
+    Then the top-level "ul" should have 2 direct "li" children
+    And the first top-level "li" of the "ul" should contain a nested "ul" with 1 "li" children
+
+  Scenario: Bullet list indented as a whole stays flat
+    Given the editor contains:
+      """
+      Intro paragraph.
+
+        - One
+        - Two
+        - Three
+      """
+    When the preview renders
+    Then the top-level "ul" should have 3 direct "li" children
+    And the preview should contain 1 "ul" elements
+
   Scenario: Checklist displays with checkbox icons
     Given the editor contains:
       """

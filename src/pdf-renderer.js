@@ -312,16 +312,36 @@ async function elementToPdf(element, t, theme) {
         margin: [12, 4, 0, t.spacingParaAfter],
       };
     }
-    case "bulletlist":
+    case "bulletlist": {
+      const toItem = (item) => ({
+        text: parseInlineFormatting(typeof item === "string" ? item : item.text, t),
+        font: t.fontBody,
+        fontSize: t.sizeBody,
+        margin: [0, 2, 0, 2],
+      });
+      const result = [];
+      let i = 0;
+      while (i < element.items.length) {
+        const main = toItem(element.items[i]);
+        const subs = [];
+        while (i + 1 < element.items.length && element.items[i + 1]?.level === 1) {
+          i++;
+          subs.push(toItem(element.items[i]));
+        }
+        if (subs.length) {
+          result.push({
+            stack: [main, { ul: subs, type: "circle", margin: [10, 0, 0, 0] }],
+          });
+        } else {
+          result.push(main);
+        }
+        i++;
+      }
       return {
-        ul: element.items.map((item) => ({
-          text: parseInlineFormatting(typeof item === "string" ? item : item.text, t),
-          font: t.fontBody,
-          fontSize: t.sizeBody,
-          margin: [0, 2, 0, 2],
-        })),
+        ul: result,
         margin: [0, 5, 0, t.spacingParaAfter],
       };
+    }
     case "numlist": {
       const result = [];
       let i = 0;

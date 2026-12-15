@@ -212,11 +212,14 @@ export function parseBodyToElements(body) {
 
     if (line.match(/^[\s]*[-*+] /)) {
       const startLine = i;
+      const baseIndent = (line.match(/^([\s]*)/)[1] || "").replace(/\t/g, "  ").length;
       const items = [];
       while (i < lines.length) {
         if (lines[i].match(/^[\s]*[-*+] /)) {
+          const indent = (lines[i].match(/^([\s]*)/)[1] || "").replace(/\t/g, "  ").length;
           items.push({
             text: lines[i].replace(/^[\s]*[-*+] /, ""),
+            level: indent - baseIndent >= 2 ? 1 : 0,
             srcLine: i,
           });
           i++;

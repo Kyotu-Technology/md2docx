@@ -102,6 +102,16 @@ Then(
   }
 );
 
+Then(
+  "the first top-level {string} of the {string} should contain a nested {string} with {int} {string} children",
+  async ({ page }, outerLi, listTag, nestedTag, count, innerLi) => {
+    const nested = page.locator(
+      `#preview > ${listTag} > ${outerLi}:first-child > ${nestedTag} > ${innerLi}`
+    );
+    await expect(nested).toHaveCount(count);
+  }
+);
+
 // --- List style ---
 
 Then("the {string} list-style-type should be {string}", async ({ page }, tag, expectedStyle) => {
@@ -111,6 +121,15 @@ Then("the {string} list-style-type should be {string}", async ({ page }, tag, ex
   });
   expect(listStyle).toBe(expectedStyle);
 });
+
+Then(
+  "the nested {string} list-style-type should be {string}",
+  async ({ page }, tag, expectedStyle) => {
+    const listEl = page.locator(`#preview ${tag} ${tag}`).first();
+    const listStyle = await listEl.evaluate((el) => window.getComputedStyle(el).listStyleType);
+    expect(listStyle).toBe(expectedStyle);
+  }
+);
 
 // --- Checklist ---
 
