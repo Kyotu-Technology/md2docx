@@ -94,6 +94,24 @@ Feature: DOCX export quality
     And the DOCX text content should contain "Gamma"
     And the DOCX should contain numbered paragraphs
 
+  Scenario: DOCX preserves nested bullet list level
+    Given the editor contains:
+      """
+      ---
+      title: "Nested Bullets Doc"
+      ---
+
+      - Outer one
+        - Inner A
+        - Inner B
+      - Outer two
+      """
+    When I export as "docx"
+    Then the DOCX should contain 2 list paragraphs at level 0
+    And the DOCX should contain 2 list paragraphs at level 1
+    And the DOCX text content should contain "Inner B"
+    And the DOCX text content should contain "Outer two"
+
   Scenario: DOCX contains table data
     Given the editor contains:
       """

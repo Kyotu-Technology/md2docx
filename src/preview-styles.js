@@ -136,6 +136,9 @@ export function generatePreviewStyles(theme, selectors = "#preview, #tePreview")
     :is(${selectors}) ul {
       list-style-type: disc !important;
     }
+    :is(${selectors}) ul ul {
+      list-style-type: circle !important;
+    }
     :is(${selectors}) ol {
       list-style-type: decimal !important;
     }

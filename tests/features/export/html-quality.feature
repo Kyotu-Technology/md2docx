@@ -29,6 +29,22 @@ Feature: HTML export quality
     And the HTML should contain 2 "ul > li" elements
     And the HTML should contain 2 "ol > li" elements
 
+  Scenario: HTML export preserves nested bullet lists
+    Given the editor contains:
+      """
+      ---
+      title: "Nested List Doc"
+      ---
+
+      - Outer one
+        - Inner A
+        - Inner B
+      - Outer two
+      """
+    When I export as "html"
+    Then the HTML should contain 4 "li" elements
+    And the HTML should contain 2 "ul ul > li" elements
+
   Scenario: HTML export includes styling
     Given the editor contains the file "full-document.md"
     When I export as "html"

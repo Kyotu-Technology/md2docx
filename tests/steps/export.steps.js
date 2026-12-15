@@ -98,6 +98,20 @@ Then("the DOCX numbering should declare a second level", async ({}) => {
   expect(hasLevel1).toBe(true);
 });
 
+Then(
+  "the DOCX should contain {int} list paragraphs at level {int}",
+  async ({}, expectedCount, level) => {
+    const { doc } = await docxValidator.parse(lastDownloadBuffer);
+    const paragraphs = docxValidator.getParagraphs(doc);
+    const atLevel = paragraphs.filter(
+      (p) =>
+        docxValidator.hasNumbering(p) &&
+        String(docxValidator.getNumberingInfo(p).level) === String(level)
+    );
+    expect(atLevel.length).toBe(expectedCount);
+  }
+);
+
 Then("the DOCX HTML should contain a {string} tag", async ({}, tag) => {
   const { html } = await docxValidator.toHtml(lastDownloadBuffer);
   expect(html).toContain(`<${tag}`);

@@ -166,15 +166,27 @@ function elementToHTML(el, theme, interactive = false) {
     case "blockquote":
       return `<blockquote${lineAttr}>${formatInlineHTML(escapeHtml(el.content), theme)}</blockquote>`;
     case "bulletlist": {
-      let html = "<ul>";
-      el.items.forEach((item, idx) => {
+      const renderItem = (item, idx) => {
         const text = typeof item === "string" ? item : item.text;
         const srcLine = typeof item === "object" ? item.srcLine : undefined;
         const itemLine =
           srcLine !== undefined ? srcLine : el.line !== undefined ? el.line + idx : undefined;
         const itemAttr = itemLine !== undefined ? ` data-line="${itemLine}"` : "";
-        html += `<li${itemAttr}>${formatInlineHTML(escapeHtml(text), theme)}</li>`;
-      });
+        return `<li${itemAttr}>${formatInlineHTML(escapeHtml(text), theme)}`;
+      };
+      let html = "<ul>";
+      let i = 0;
+      while (i < el.items.length) {
+        html += renderItem(el.items[i], i);
+        const subs = [];
+        while (i + 1 < el.items.length && el.items[i + 1]?.level === 1) {
+          i++;
+          subs.push(`${renderItem(el.items[i], i)}</li>`);
+        }
+        if (subs.length) html += `<ul>${subs.join("")}</ul>`;
+        html += "</li>";
+        i++;
+      }
       return html + "</ul>";
     }
     case "numlist": {
